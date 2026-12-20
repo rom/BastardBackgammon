@@ -14,7 +14,7 @@ import { POWERS } from './engine/campaign.js';
 import { createCharacter, portraitSVG } from './art/characters.js';
 import { sfx } from './audio/sfx.js';
 import { setIntensity } from './audio/music.js';
-import { t, line } from './i18n.js';
+import { t, line, flagSVG, getLang } from './i18n.js';
 import { settings } from './settings.js';
 import { app, getBoard, popAt, banner, confetti, toast, sleep, esc, showSheet, closeSheet } from './app.js';
 
@@ -125,9 +125,12 @@ class Match {
 
   buildHud() {
     const sp = this.spec;
-    $('hud-level').textContent = sp.label || t('variant.' + this.st.variant);
+    sp.players.forEach((pl, i) => { if (pl.nameFn) this.st.players[i].name = pl.nameFn(); });
+    $('hud-level').textContent = (typeof sp.label === 'function' ? sp.label() : sp.label) || t('variant.' + this.st.variant);
+    if (this.lastStatus) $('status').textContent = t(...this.lastStatus);
     $('hud-variant').textContent = `${t('variant.' + this.st.variant)} · ${t('game.matchTo', { n: this.st.matchLength })}`;
     $('btn-view').textContent = settings().view === '3d' ? '2D' : '3D';
+    $('btn-lang').innerHTML = flagSVG(getLang());
     this.renderScores();
     this.renderPowers();
     this.renderActions();
@@ -188,7 +191,9 @@ class Match {
     this.renderPowers();
   }
 
-  status(text) { $('status').textContent = text; }
+  status(text) { this.lastStatus = null; $('status').textContent = text; }
+  /** A translated status line, kept as key + vars so it follows a language switch. */
+  statusT(key, vars) { this.lastStatus = [key, vars]; $('status').textContent = t(key, vars); }
 
   // ------------------------------------------------------------ input
   bindInput() {
@@ -389,7 +394,7 @@ class Match {
     // the opening roll: one die each, the higher plays both
     const rolls = R.openingRoll(st);
     for (const [a, b] of rolls) {
-      this.status(t('game.opening', { a: st.players[0].name, x: a, b: st.players[1].name, y: b }));
+      this.statusT('game.opening', { a: st.players[0].name, x: a, b: st.players[1].name, y: b });
       sfx('diceShake');
       await this.board.rollDice(a > b ? 0 : 1, [a, b]);
       if (a === b) { banner(t('game.openingTie'), true); await this.wait(900); }
@@ -407,7 +412,7 @@ class Match {
       }
       if (st.phase !== 'move') continue;
       if (!R.currentSteps(st).length) {
-        this.status(t('game.noMovesFor', { name: st.players[st.turn].name }));
+        this.statusT('game.noMovesFor', { name: st.players[st.turn].name });
         toast(t('game.noMovesFor', { name: st.players[st.turn].name }));
         sfx('invalid');
         if (st.turn === 1) this.act('pass', 'annoyed');
@@ -433,7 +438,7 @@ class Match {
     this.renderActions();
     if (this.isHuman(p)) {
       if (!R.canDouble(st) && settings().autoRoll) { await this.wait(250); return false; }
-      this.status(t(R.canDouble(st) ? 'game.rollOrDouble' : 'game.yourRoll', { name }));
+      this.statusT(R.canDouble(st) ? 'game.rollOrDouble' : 'game.yourRoll', { name });
       for (;;) {
         const a = await this.waitInput();
         if (a.type === 'roll') return false;
@@ -459,7 +464,7 @@ class Match {
     let take;
     if (this.isHuman(o)) take = await this.askTake(o);
     else {
-      this.status(t('game.considering', { name: st.players[o].name }));
+      this.statusT('game.considering', { name: st.players[o].name });
       if (o === 1) this.act('think', 'thinking');
       await this.wait(1400);
       take = shouldTake(st, o, this.spec.players[o].skill || 'normal');
@@ -516,7 +521,7 @@ class Match {
       toast(t('power.jinx.hit'));
     }
     if (p === 1) { this.act('roll'); this.say('roll', 1600, 0.25); }
-    this.status(t('game.rolling', { name: st.players[p].name }));
+    this.statusT('game.rolling', { name: st.players[p].name });
     sfx('diceShake');
     await this.wait(p === 1 ? 650 : 150);
     await this.board.rollDice(p, dice);
@@ -557,7 +562,7 @@ class Match {
         if (this.sel != null && !sources.includes(this.sel)) this.sel = null;
         if (this.sel == null && sources.length === 1) this.sel = sources[0];
       }
-      this.status(steps.length ? t('game.yourMove', { name: st.players[p].name, dice: st.left.join(' · ') }) : t('game.confirm'));
+      if (steps.length) this.statusT('game.yourMove', { name: st.players[p].name, dice: st.left.join(' · ') }); else this.statusT('game.confirm');
       this.showTargets();
       this.renderActions();
       const a = await this.waitInput();
@@ -607,7 +612,7 @@ class Match {
     const st = this.st;
     const p = st.turn;
     const skill = this.spec.players[p].skill || 'normal';
-    this.status(t('game.thinking', { name: st.players[p].name }));
+    this.statusT('game.thinking', { name: st.players[p].name });
     if (p === 1) { this.act('think', 'thinking'); this.say('think', 1500, 0.15); }
     await this.wait(450);
     const t0 = performance.now();

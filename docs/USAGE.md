@@ -18,10 +18,12 @@ screen. On a phone you can also "Add to home screen".
 | Demo | watch two computer players; it also starts by itself after a minute on the title screen |
 | Exit to arcade | only shown inside the Arcade launcher |
 
-Tap a **flag** in the top right corner of the title screen to switch
-between English and Swedish. The language can also be changed at any time
-in **Settings → Game → Language**, also from the pause menu during a match.
-The choice is remembered in the browser.
+**Language**: everything (menus, help, characters' lines, film subtitles,
+song titles) is available in English and Swedish. Tap a **flag** in the top
+right corner of any menu screen to switch; during a match, the flag button
+in the top bar switches language without interrupting the game. The language
+is also under **Settings → Game → Language**. The choice is remembered in
+the browser; the server's `default-language` decides the first visit.
 
 ## Playing a turn
 

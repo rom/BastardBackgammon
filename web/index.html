@@ -20,9 +20,10 @@
 
     <div id="game-ui" hidden>
       <header class="hud-top">
-        <button class="icon-btn" id="btn-menu" data-i18n-aria="key.menu" title="Menu">☰</button>
+        <button class="icon-btn" id="btn-menu" data-i18n-aria="key.menu" data-i18n-title="key.menu">☰</button>
         <div class="hud-title"><span id="hud-level"></span><span id="hud-variant"></span></div>
         <div id="hud-scores" class="hud-scores"></div>
+        <button class="icon-btn flag-icon" id="btn-lang" data-i18n-aria="settings.language" data-i18n-title="settings.language"></button>
         <button class="icon-btn" id="btn-view" data-i18n-aria="key.view">3D</button>
         <button class="icon-btn" id="btn-help" data-i18n-aria="key.help">?</button>
       </header>
@@ -41,6 +42,7 @@
 
     <div id="fx" aria-hidden="true"></div>
     <div id="screen"></div>
+    <div id="lang-flags" class="lang-switch" role="group" hidden></div>
     <div id="cine"></div>
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="boot" class="boot"><div class="boot-logo"><span>Bastard</span><em>Backgammon</em></div><div class="boot-bar"><i></i></div></div>

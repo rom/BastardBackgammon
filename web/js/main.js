@@ -7,7 +7,7 @@ import { setArcadeMode } from './arcade.js';
 import { app, resizeScene, toggleView, sheetOpen, preload3D } from './app.js';
 import { ROSTER } from './art/characters.js';
 import { audio } from './audio/engine.js';
-import { titleScreen, pauseMenu, helpScreen, stopDemo, toggleFullscreen } from './ui/screens.js';
+import { titleScreen, pauseMenu, helpScreen, stopDemo, toggleFullscreen, initFlags } from './ui/screens.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -26,6 +26,7 @@ async function boot() {
   a.setSfxVolume(settings().sfx / 100);
   a.setMuted(!!settings().muted);
   if (settings().view === '3d') preload3D();
+  initFlags();
   titleScreen();
   requestAnimationFrame(loop);
   setTimeout(() => $('boot').classList.add('done'), 150);
