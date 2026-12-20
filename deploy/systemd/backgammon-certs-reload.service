@@ -1,0 +1,7 @@
+[Unit]
+Description=Reload the Bastard Backgammon TLS certificate
+After=backgammon.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload backgammon.service

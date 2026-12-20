@@ -1,0 +1,8 @@
+/usr/local/bin/backgammon                       --  gen_context(system_u:object_r:backgammon_exec_t,s0)
+/etc/backgammon(/.*)?                               gen_context(system_u:object_r:backgammon_etc_t,s0)
+/etc/backgammon/tls(/.*)?                           gen_context(system_u:object_r:backgammon_cert_t,s0)
+/var/lib/backgammon(/.*)?                           gen_context(system_u:object_r:backgammon_var_lib_t,s0)
+/var/lib/private/backgammon(/.*)?                   gen_context(system_u:object_r:backgammon_var_lib_t,s0)
+/var/lib/backgammon-acme(/.*)?                      gen_context(system_u:object_r:backgammon_acme_t,s0)
+/usr/lib/systemd/system/backgammon.*            --  gen_context(system_u:object_r:backgammon_unit_file_t,s0)
+/etc/systemd/system/backgammon.*                --  gen_context(system_u:object_r:backgammon_unit_file_t,s0)

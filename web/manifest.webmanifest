@@ -1,0 +1,10 @@
+{
+  "name": "Bastard Backgammon",
+  "short_name": "Bastard BG",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#140b07",
+  "theme_color": "#ffb347",
+  "icons": [{ "src": "img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

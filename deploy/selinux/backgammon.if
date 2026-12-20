@@ -1,0 +1,33 @@
+## <summary>Bastard Backgammon game server.</summary>
+
+########################################
+## <summary>
+##	Read the Bastard Backgammon configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`backgammon_read_config',`
+	gen_require(`
+		type backgammon_etc_t;
+	')
+	read_files_pattern($1, backgammon_etc_t, backgammon_etc_t)
+')
+
+########################################
+## <summary>
+##	Write ACME challenge files into the Bastard Backgammon webroot
+##	(for certbot/lego in webroot mode).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`backgammon_manage_acme',`
+	gen_require(`
+		type backgammon_acme_t;
+	')
+	manage_files_pattern($1, backgammon_acme_t, backgammon_acme_t)
+	manage_dirs_pattern($1, backgammon_acme_t, backgammon_acme_t)
+')
