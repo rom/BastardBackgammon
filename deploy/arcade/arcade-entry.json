@@ -4,6 +4,7 @@
   "tagline": "Roll dirty. Bear off clean.",
   "description": "Backgammon with attitude: classic backgammon, Nackgammon and Hypergammon with the doubling cube, across 40 campaign levels with a cheating boss every ten levels and a megaboss at level 40. Play in a seaside garden, a corner café, a living room, a game room, a courtyard garden, a pub, a night club and a penthouse rooftop, in 2D or 3D. Six difficulties from Super Easy to Insane, XP, stamina and strength, dirty tricks, English and Swedish.",
   "genre": "Board game",
+  "released": "2026-12-20",
   "color": "#ffb347",
   "cover": "bastard-backgammon.jpg",
   "players": "1-2",
@@ -105,5 +106,69 @@
     "install": [
       "bin/backgammon:backgammon"
     ]
+  },
+  "translations": {
+    "sv": {
+      "tagline": "Slå fult. Bär av snyggt.",
+      "description": "Backgammon med attityd: klassisk backgammon, Nackgammon och Hypergammon med dubblingstärning, i en kampanj på 40 nivåer med en fuskande boss var tionde nivå och en megaboss på nivå 40. Spela i en trädgård vid havet, ett hörnkafé, ett vardagsrum, ett spelrum, en innergård, en pub, en nattklubb och på en takterrass, i 2D eller 3D. Sex svårighetsgrader från Superlätt till Galen, XP, uthållighet och styrka, fula trick, engelska och svenska.",
+      "genre": "Brädspel",
+      "players": "1-2",
+      "tags": [
+        "backgammon",
+        "3 varianter",
+        "dubblingstärning",
+        "40 nivåer",
+        "bossar",
+        "2D / 3D",
+        "6 svårighetsgrader",
+        "handkontroll"
+      ],
+      "controls": [
+        {
+          "keys": "Mus / pek",
+          "action": "Tryck på en bricka, sedan på ett lysande mål"
+        },
+        {
+          "keys": "← →",
+          "action": "Välj bricka"
+        },
+        {
+          "keys": "↑ ↓",
+          "action": "Välj mål"
+        },
+        {
+          "keys": "Mellanslag / Enter",
+          "action": "Flytta (slå när det är dags att slå)"
+        },
+        {
+          "keys": "R",
+          "action": "Slå tärningarna"
+        },
+        {
+          "keys": "X",
+          "action": "Erbjud dubbling"
+        },
+        {
+          "keys": "U / Backsteg",
+          "action": "Ångra"
+        },
+        {
+          "keys": "E",
+          "action": "Klar"
+        },
+        {
+          "keys": "H, 2, 3, 4",
+          "action": "Fula trick: tips, knuff, slå om, förhäxa"
+        },
+        {
+          "keys": "V",
+          "action": "Växla 2D- / 3D-vy"
+        },
+        {
+          "keys": "Esc",
+          "action": "Pausmeny"
+        }
+      ]
+    }
   }
 }
