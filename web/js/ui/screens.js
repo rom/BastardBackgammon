@@ -23,6 +23,11 @@ const $ = (id) => document.getElementById(id);
 const RUN_KEY = 'bb.run.v1';
 
 // ------------------------------------------------------------ screen plumbing
+// The screen function about to mount sets this, so a language switch can
+// rebuild the current screen in the new language.
+let nextRedraw = null;
+const redrawWith = (fn) => { nextRedraw = fn; };
+
 function mount(name, html, o = {}) {
   closeSheet();
   const root = $('screen');
@@ -31,7 +36,9 @@ function mount(name, html, o = {}) {
   el.className = 'scr' + (o.dim ? ' dim' : '');
   el.innerHTML = html;
   root.appendChild(el);
-  app.screen = { name, el, onBack: o.onBack || null, onAction: o.onAction || null };
+  app.screen = { name, el, onBack: o.onBack || null, onAction: o.onAction || null, redraw: nextRedraw };
+  nextRedraw = null;
+  renderFlags();
   el.addEventListener('click', (e) => { if (e.target.closest('button')) sfx('click'); });
   const first = el.querySelector('[autofocus], .btn.primary, button');
   if (first && !o.noFocus) setTimeout(() => first.focus({ preventScroll: true }), 30);
@@ -41,6 +48,43 @@ function mount(name, html, o = {}) {
 export function clearScreen() {
   $('screen').innerHTML = '';
   app.screen = null;
+  renderFlags();
+}
+
+// ------------------------------------------------------------ language flags
+/** Switch the language everywhere and rebuild what is on screen. */
+export function switchLanguage(l) {
+  if (!LANGS[l]) return;
+  setSetting('lang', l);
+  setLang(l);
+  applyI18n();
+  if (app.screen && app.screen.redraw) app.screen.redraw();
+  if (app.match && !app.match.demo) app.match.buildHud();
+  renderFlags();
+}
+
+/** The flag buttons in the top right corner of every menu screen. */
+function renderFlags() {
+  const box = $('lang-flags');
+  if (!box) return;
+  const on = !!(app.screen && app.screen.redraw);
+  box.hidden = !on;
+  $('screen').classList.toggle('with-flags', on);
+  if (!on) return;
+  box.setAttribute('aria-label', t('settings.language'));
+  box.innerHTML = Object.entries(LANGS).map(([k, v]) => `<button class="flag-btn ${getLang() === k ? 'on' : ''}" data-lang="${k}" title="${esc(v)}" aria-label="${esc(v)}" aria-pressed="${getLang() === k}">${flagSVG(k)}</button>`).join('');
+}
+
+export function initFlags() {
+  $('lang-flags').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lang]');
+    if (b) { sfx('click'); switchLanguage(b.dataset.lang); }
+  });
+  $('btn-lang').addEventListener('click', () => {
+    const ids = Object.keys(LANGS);
+    sfx('click');
+    switchLanguage(ids[(ids.indexOf(getLang()) + 1) % ids.length]);
+  });
 }
 
 function seg(name, options, value) {
@@ -72,8 +116,8 @@ export function titleScreen() {
   setScene(SCENES.some((x) => x.id === 'game_room') ? 'game_room' : 'havana_garden', { night: true });
   playMusic({ theme: 'menu' });
   const run = loadRun();
+  redrawWith(() => titleScreen());
   const el = mount('title', `
-    <div class="lang-switch" role="group" aria-label="${esc(t('settings.language'))}">${Object.entries(LANGS).map(([k, v]) => `<button class="flag-btn ${getLang() === k ? 'on' : ''}" data-lang="${k}" title="${esc(v)}" aria-label="${esc(v)}" aria-pressed="${getLang() === k}">${flagSVG(k)}</button>`).join('')}</div>
     <div class="title-wrap">
       <div class="logo"><span class="l1">Bastard</span><span class="l2">Backgammon</span><span class="tag">${t('app.tagline')}</span></div>
       <nav class="menu">
@@ -89,8 +133,6 @@ export function titleScreen() {
     </div>
     <div class="corner">v${esc(app.config.version || 'dev')}</div>`);
   el.addEventListener('click', (e) => {
-    const l = e.target.closest('[data-lang]');
-    if (l) { setSetting('lang', l.dataset.lang); setLang(l.dataset.lang); applyI18n(); titleScreen(); return; }
     const b = e.target.closest('[data-go]');
     if (!b) return;
     ({
@@ -126,6 +168,7 @@ function newCampaignScreen() {
   const s = settings();
   let avatar = s.avatar || avatars()[0]?.id;
   let diff = s.difficulty || 'normal';
+  redrawWith(() => { setSetting('name', (el.querySelector('#nm').value || '').trim().slice(0, 16)); setSetting('avatar', avatar); setSetting('difficulty', diff); newCampaignScreen(); });
   const el = mount('new', `
     <div class="panel sheet">
       <header><h2>${t('new.title')}</h2><button class="icon-btn" data-back>✕</button></header>
@@ -144,7 +187,7 @@ function newCampaignScreen() {
     if (e.target.closest('[data-back]')) return titleScreen();
     if (e.target.closest('[data-start]')) {
       if (loadRun() && !(await confirmBox(t('new.overwrite')))) return;
-      const name = (el.querySelector('#nm').value || '').trim().slice(0, 16) || tr(app.roster.find((r) => r.id === avatar)?.name) || 'Player';
+      const name = (el.querySelector('#nm').value || '').trim().slice(0, 16) || tr(app.roster.find((r) => r.id === avatar)?.name) || t('common.player', { n: 1 });
       setSetting('name', name);
       setSetting('avatar', avatar);
       setSetting('difficulty', diff);
@@ -191,6 +234,7 @@ export function mapScreen(run) {
     if (!bands.length || bands[bands.length - 1].scene !== sc) bands.push({ scene: sc, levels: [] });
     bands[bands.length - 1].levels.push(l);
   }
+  redrawWith(() => mapScreen(run));
   const el = mount('map', `
     <div class="panel map">
       <header style="display:flex;gap:1rem;align-items:center;padding:1rem 1.3rem;border-bottom:1px solid var(--line)"><h2 style="margin:0;flex:1;font-family:var(--display)">${t('map.title')}</h2><button class="icon-btn" data-back>✕</button></header>
@@ -253,7 +297,7 @@ export async function playLevel(run) {
   const started = performance.now();
   const res = await runMatch({
     variant: spec.variant, matchLength: spec.matchLength, cube: spec.cube, seed: (Date.now() ^ (level * 7919)) >>> 0, level,
-    label: `${t('common.level')} ${level} · ${opp.name}`,
+    label: () => `${t('common.level')} ${level} · ${opp.name}`,
     power: spec.power || null,
     energy: C.energyFor(run.stamina),
     players: [
@@ -329,6 +373,7 @@ function freePlayScreen() {
   };
   const sceneOpts = [['random', t('free.random')], ...SCENES.map((x) => [x.id, tr(x.name)])];
   const opps = regulars();
+  redrawWith(() => freePlayScreen());
   const el = mount('free', `<div class="panel sheet">
       <header><h2>${t('free.title')}</h2><button class="icon-btn" data-back>✕</button></header>
       <div class="body">
@@ -377,12 +422,12 @@ async function startFree(o) {
   getBoard();
   const res = await runMatch({
     variant: o.variant, matchLength: o.length, cube: o.cube === 'on', seed: (Date.now() >>> 0),
-    label: o.mode === 'hot' ? t('free.hotseat') : t('free.title'),
+    label: () => (o.mode === 'hot' ? t('free.hotseat') : t('free.title')),
     energy: o.mode === 'hot' ? 0 : 6,
     players: [
-      { name: s.name || t('common.player', { n: 1 }), charId: avatar, human: true },
+      { name: s.name || t('common.player', { n: 1 }), nameFn: s.name ? null : () => t('common.player', { n: 1 }), charId: avatar, human: true },
       o.mode === 'hot'
-        ? { name: t('common.player', { n: 2 }), charId: opp.id, human: true }
+        ? { name: t('common.player', { n: 2 }), nameFn: () => t('common.player', { n: 2 }), charId: opp.id, human: true }
         : { name: opp.name, charId: opp.id, skill: o.difficulty },
     ],
   });
@@ -418,7 +463,7 @@ export async function startDemo() {
     getBoard();
     const res = await runMatch({
       demo: true, variant, matchLength: variant === 'hypergammon' ? 3 : 1, cube: true, seed: (Date.now() >>> 0),
-      label: t('game.demo'),
+      label: () => t('game.demo'),
       players: [
         { name: cast[0].name, charId: cast[0].id, skill: pick(['normal', 'hard', 'super_hard'], 1)[0] },
         { name: cast[1].name, charId: cast[1].id, skill: pick(['normal', 'hard', 'super_hard'], 1)[0] },
@@ -441,6 +486,7 @@ export function stopDemo() {
 // ------------------------------------------------------------ top 10
 async function topScreen(back, me) {
   let diff = 'all';
+  redrawWith(() => topScreen(back, me));
   const el = mount('top', `<div class="panel sheet">
     <header><h2>🏆 ${t('top.title')}</h2><button class="icon-btn" data-back>✕</button></header>
     <div class="body"><div class="tabs" data-tabs>${['all', ...SKILLS].map((d) => `<button data-d="${d}" class="${d === diff ? 'on' : ''}">${d === 'all' ? t('top.all') : t('diff.' + d)}</button>`).join('')}</div>
@@ -499,6 +545,7 @@ export function settingsScreen(back, tab = 'game') {
     keys: `<p><small>${t('settings.keysHelp')}</small></p><div class="keys">${Object.keys(DEFAULT_KEYS).map((a) => `<div class="keyrow"><span>${t('key.' + a)}</span><span>${(keys()[a] || []).map((c, i) => `<button class="kbd" data-bind="${a}" data-slot="${i}">${esc(keyLabel(c))}</button>`).join(' ')}${(keys()[a] || []).length < 2 ? `<button class="kbd" data-bind="${a}" data-slot="1">+</button>` : ''}</span></div>`).join('')}</div>
       <div class="row" style="margin-top:1rem"><button class="btn ghost" data-reset-keys>${t('settings.resetKeys')}</button></div>`,
   };
+  redrawWith(() => settingsScreen(back, tab));
   const el = mount('settings', `<div class="panel sheet">
     <header><h2>${t('settings.title')}</h2><button class="icon-btn" data-back>✕</button></header>
     <div class="body"><div class="tabs" data-tabs>${tabs.map((k) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t('settings.tab.' + k)}</button>`).join('')}</div>${body[tab]}</div>
@@ -534,7 +581,7 @@ export function settingsScreen(back, tab = 'game') {
     const tb = e.target.closest('[data-tab]');
     if (tb) return settingsScreen(back, tb.dataset.tab);
     const lg = e.target.closest('[data-setlang]');
-    if (lg) { setSetting('lang', lg.dataset.setlang); setLang(lg.dataset.setlang); applyI18n(); return redraw(); }
+    if (lg) return switchLanguage(lg.dataset.setlang);
     if (e.target.closest('[data-back]')) return back();
     const sk = e.target.closest('[data-chk]');
     if (sk) { setSetting('checkers', sk.dataset.chk); restyleBoards(); return redraw(); }
@@ -574,6 +621,7 @@ export function helpScreen(back, tab = 'basics') {
     controls: `${t('help.controls')}<div class="keys">${Object.keys(DEFAULT_KEYS).map((a) => `<div class="keyrow"><span>${t('key.' + a)}</span><span>${(keys()[a] || []).map((c) => `<kbd>${esc(keyLabel(c))}</kbd>`).join(' ')}</span></div>`).join('')}</div>${t('help.gamepad')}`,
     about: t('help.about'),
   };
+  redrawWith(() => helpScreen(back, tab));
   const el = mount('help', `<div class="panel sheet">
     <header><h2>${t('help.title')}</h2><button class="icon-btn" data-back>✕</button></header>
     <div class="body help-body"><div class="tabs" data-tabs>${tabs.map((k) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t('help.tab.' + k)}</button>`).join('')}</div>${body[tab]}</div>
@@ -593,6 +641,7 @@ export function pauseMenu() {
   m.pause(true);
   const run = loadRun();
   const inCampaign = !!(run && m.spec.level);
+  redrawWith(() => { app.screen = null; pauseMenu(); });
   const el = mount('pause', `<div class="panel result"><h2>${t('menu.paused')}</h2>
     <nav class="menu" style="justify-self:center">
       <button class="btn primary" data-p="resume">${t('menu.resume')}</button>

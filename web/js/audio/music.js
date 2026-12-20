@@ -1340,23 +1340,24 @@ const LEAD_RANGE = {
 };
 
 const THEMES = {
-  menu: { style: 'cha_cha', seed: 7, key: 5, minor: false, bpm: 118, title: 'Welcome to the Bastard' },
-  demo: { style: 'son_montuno', seed: 21, key: 2, minor: true, bpm: 116, title: 'Checkers on the Run' },
-  victory: { style: 'mambo', seed: 99, key: 0, minor: false, bpm: 188, title: 'Gammon!', fanfare: true },
-  defeat: { style: 'bolero', seed: 13, key: 9, minor: true, bpm: 70, title: 'Backgammoned Blues' },
-  credits: { style: 'danzon', seed: 31, key: 10, minor: false, bpm: 108, title: 'Thanks for Playing' },
+  menu: { style: 'cha_cha', seed: 7, key: 5, minor: false, bpm: 118, title: { en: 'Welcome to the Bastard', sv: 'Välkommen till Bastarden' } },
+  demo: { style: 'son_montuno', seed: 21, key: 2, minor: true, bpm: 116, title: { en: 'Checkers on the Run', sv: 'Brickor på rymmen' } },
+  victory: { style: 'mambo', seed: 99, key: 0, minor: false, bpm: 188, title: { en: 'Gammon!', sv: 'Gammon!' }, fanfare: true },
+  defeat: { style: 'bolero', seed: 13, key: 9, minor: true, bpm: 70, title: { en: 'Backgammoned Blues', sv: 'Backgammonblues' } },
+  credits: { style: 'danzon', seed: 31, key: 10, minor: false, bpm: 108, title: { en: 'Thanks for Playing', sv: 'Tack för att du spelade' } },
 };
 
 /** Informative list of the named tracks (plus 'level1'..'level40'). */
 export const TRACKS = ['menu', 'demo', 'victory', 'defeat', 'credits', 'boss10', 'boss20', 'boss30', 'mega40',
   ...Array.from({ length: 40 }, (_, i) => `level${i + 1}`)];
 
-const TITLE_A = ['Double Six', 'Prime', 'Blot', 'Anchor', 'Gammon', 'Bar Point', 'Pip', 'Cube', 'Bear-off', 'Golden Point',
-  'Snake Eyes', 'Backgame', 'Boxcars', 'Hit and Run', 'Midpoint', 'Crawford', 'Lucky Roll', 'Blitz', 'Dancing', 'Running Game'];
-const TITLE_B = ['Mambo', 'Shuffle', 'Boogie', 'at Midnight', 'Rumba', 'Serenade', 'Groove', 'on the Bar',
-  'Cha-cha', 'in the Sun', 'Blues', 'Fever', 'Strut', 'Swing', 'Stomp', 'Nocturne'];
+const TITLE_A = [{ en: 'Double Six', sv: 'Dubbelsexans' }, { en: 'Prime', sv: 'Primens' }, { en: 'Blot', sv: 'Blottens' }, { en: 'Anchor', sv: 'Ankarets' }, { en: 'Gammon', sv: 'Gammonens' }, { en: 'Bar Point', sv: 'Barspetsens' }, { en: 'Pip', sv: 'Pipens' }, { en: 'Cube', sv: 'Kubens' }, { en: 'Bear-off', sv: 'Avbäringens' }, { en: 'Golden Point', sv: 'Guldspetsens' }, { en: 'Snake Eyes', sv: 'Ormögonens' }, { en: 'Backgame', sv: 'Backgamets' }, { en: 'Boxcars', sv: 'Sexornas' }, { en: 'Hit and Run', sv: 'Slå-och-spring-' }, { en: 'Midpoint', sv: 'Mittspetsens' }, { en: 'Crawford', sv: 'Crawfords' }, { en: 'Lucky Roll', sv: 'Turslagets' }, { en: 'Blitz', sv: 'Blixtens' }, { en: 'Dancing', sv: 'Dansarnas' }, { en: 'Running Game', sv: 'Kapplöpningens' }];
+const TITLE_B = [{ en: 'Mambo', sv: 'mambo' }, { en: 'Shuffle', sv: 'shuffle' }, { en: 'Boogie', sv: 'boogie' }, { en: 'at Midnight', sv: 'midnatt' }, { en: 'Rumba', sv: 'rumba' }, { en: 'Serenade', sv: 'serenad' }, { en: 'Groove', sv: 'groove' }, { en: 'on the Bar', sv: 'bar' }, { en: 'Cha-cha', sv: 'cha-cha' }, { en: 'in the Sun', sv: 'sol' }, { en: 'Blues', sv: 'blues' }, { en: 'Fever', sv: 'feber' }, { en: 'Strut', sv: 'promenad' }, { en: 'Swing', sv: 'swing' }, { en: 'Stomp', sv: 'stomp' }, { en: 'Nocturne', sv: 'nocturne' }];
 
-const BOSS_TITLES = { 10: 'Shark Eyes', 20: 'Doubles Again', 30: 'Smoke and Mirrors', 40: 'The Bastard Inferno' };
+const BOSS_TITLES = {
+  10: { en: 'Shark Eyes', sv: 'Hajögon' }, 20: { en: 'Doubles Again', sv: 'Dubbelslag igen' },
+  30: { en: 'Smoke and Mirrors', sv: 'Rök och speglar' }, 40: { en: 'The Bastard Inferno', sv: 'Bastardens inferno' },
+};
 
 const KEY_EN = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const KEY_SV = ['C', 'Dess', 'D', 'Ess', 'E', 'F', 'Fiss', 'G', 'Ass', 'A', 'B', 'H'];
@@ -1393,7 +1394,9 @@ function buildDef(spec) {
       styleId = pool[d.level % pool.length];
     }
     // (7n mod 20, 5n mod 16) never repeats for n = 1..40: every level has its own title
-    title = BOSS_TITLES[d.level] || `${TITLE_A[(d.level * 7) % TITLE_A.length]} ${TITLE_B[(d.level * 5) % TITLE_B.length]}`;
+    const ta = TITLE_A[(d.level * 7) % TITLE_A.length], tb = TITLE_B[(d.level * 5) % TITLE_B.length];
+    // Swedish compounds: "Dubbelsexans mambo", "Slå-och-spring-mambo" (a trailing hyphen joins)
+    title = BOSS_TITLES[d.level] || { en: `${ta.en} ${tb.en}`, sv: ta.sv.endsWith('-') ? `${ta.sv}${tb.sv}` : `${ta.sv} ${tb.sv}` };
   }
   const st = STYLES[styleId];
   const rng = rngFrom(seed);
@@ -1446,7 +1449,7 @@ function buildDef(spec) {
       timbal: 360 + rng() * 80,
     },
     info: {
-      title: d.theme ? { en: title, sv: title } : { en: `${title} – ${styleName.en}`, sv: `${title} – ${styleName.sv}` },
+      title: d.theme ? title : { en: `${title.en} – ${styleName.en}`, sv: `${title.sv} – ${styleName.sv}` },
       style: styleId,
       styleName,
       bpm,
