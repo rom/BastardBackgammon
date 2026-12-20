@@ -2,7 +2,7 @@
 // top 10, settings, help, pause and results. Each screen is plain HTML built
 // from templates; user-supplied text always goes through esc().
 
-import { t, tr, getLang, setLang, applyI18n, LANGS } from '../i18n.js';
+import { t, tr, getLang, setLang, applyI18n, LANGS, flagSVG } from '../i18n.js';
 import { settings, setSetting, resetSettings, keys, bindKey, keyLabel, DEFAULT_KEYS, THEMES, applyTheme } from '../settings.js';
 import { app, esc, setScene, showBoard, getBoard, toast, closeSheet, showSheet, confetti, preload3D, restyleBoards, paintCheckerSwatch } from '../app.js';
 import { runMatch } from '../game.js';
@@ -73,7 +73,7 @@ export function titleScreen() {
   playMusic({ theme: 'menu' });
   const run = loadRun();
   const el = mount('title', `
-    <div class="lang-switch">${Object.entries(LANGS).map(([k, v]) => `<button class="btn ${getLang() === k ? 'on' : ''}" data-lang="${k}">${v}</button>`).join('')}</div>
+    <div class="lang-switch" role="group" aria-label="${esc(t('settings.language'))}">${Object.entries(LANGS).map(([k, v]) => `<button class="flag-btn ${getLang() === k ? 'on' : ''}" data-lang="${k}" title="${esc(v)}" aria-label="${esc(v)}" aria-pressed="${getLang() === k}">${flagSVG(k)}</button>`).join('')}</div>
     <div class="title-wrap">
       <div class="logo"><span class="l1">Bastard</span><span class="l2">Backgammon</span><span class="tag">${t('app.tagline')}</span></div>
       <nav class="menu">
@@ -472,7 +472,7 @@ export function settingsScreen(back, tab = 'game') {
   const tabs = ['game', 'look', 'sound', 'keys'];
   const body = {
     game: `
-      <div class="field"><span class="lbl">${t('settings.language')}</span>${seg('lang', Object.entries(LANGS), s.lang)}</div>
+      <div class="field"><span class="lbl">${t('settings.language')}</span><div class="lang-pick" role="group">${Object.entries(LANGS).map(([k, v]) => `<button type="button" class="lang-opt ${getLang() === k ? 'on' : ''}" data-setlang="${k}" aria-pressed="${getLang() === k}">${flagSVG(k)}<span>${esc(v)}</span></button>`).join('')}</div></div>
       <div class="field"><span class="lbl">${t('common.difficulty')}</span>${seg('difficulty', SKILLS.map((d) => [d, t('diff.' + d)]), s.difficulty)}</div>
       <div class="field"><span class="lbl">${t('settings.speed')}</span>${seg('speed', ['slow', 'normal', 'fast'].map((v) => [v, t('settings.speed.' + v)]), s.speed)}</div>
       <label class="check"><input type="checkbox" data-c="showMoves" ${s.showMoves ? 'checked' : ''}>${t('settings.showMoves')}</label>
@@ -508,7 +508,6 @@ export function settingsScreen(back, tab = 'game') {
   wireSegs(el, (k, v) => {
     if (k === 'textScale') v = +v;
     setSetting(k, v);
-    if (k === 'lang') { setLang(v); applyI18n(); redraw(); }
     if (k === 'theme') { setSetting('accent', ''); applyTheme(); restyleBoards(); redraw(); }
     if (k === 'textScale') applyTheme();
     if (k === 'board') restyleBoards();
@@ -534,6 +533,8 @@ export function settingsScreen(back, tab = 'game') {
   el.addEventListener('click', async (e) => {
     const tb = e.target.closest('[data-tab]');
     if (tb) return settingsScreen(back, tb.dataset.tab);
+    const lg = e.target.closest('[data-setlang]');
+    if (lg) { setSetting('lang', lg.dataset.setlang); setLang(lg.dataset.setlang); applyI18n(); return redraw(); }
     if (e.target.closest('[data-back]')) return back();
     const sk = e.target.closest('[data-chk]');
     if (sk) { setSetting('checkers', sk.dataset.chk); restyleBoards(); return redraw(); }

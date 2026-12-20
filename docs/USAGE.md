@@ -18,8 +18,10 @@ screen. On a phone you can also "Add to home screen".
 | Demo | watch two computer players; it also starts by itself after a minute on the title screen |
 | Exit to arcade | only shown inside the Arcade launcher |
 
-The language buttons in the top right corner switch between English and
-Swedish at any time.
+Tap a **flag** in the top right corner of the title screen to switch
+between English and Swedish. The language can also be changed at any time
+in **Settings → Game → Language**, also from the pause menu during a match.
+The choice is remembered in the browser.
 
 ## Playing a turn
 
@@ -111,9 +113,9 @@ skips a film sequence and ends the demo.
 
 ## Settings
 
-- **Game**: language, default difficulty, game speed, move highlighting,
-  auto-play of forced moves, auto-roll, film sequences, reset, delete the
-  saved campaign.
+- **Game**: language (English or Swedish, with flags), default difficulty,
+  game speed, move highlighting, auto-play of forced moves, auto-roll, film
+  sequences, reset, delete the saved campaign.
 - **Look**: 2D/3D, board (tournament, classic wood, leather, marble, royal
   blue, neon night), checkers (ivory & ebony, red & black, marble, gold &
   silver, neon), point numbers, theme (Bastard, Sunset, Tropical, Noir,
