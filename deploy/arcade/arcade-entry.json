@@ -1,0 +1,109 @@
+{
+  "id": "bastard-backgammon",
+  "title": "Bastard Backgammon",
+  "tagline": "Roll dirty. Bear off clean.",
+  "description": "Backgammon with attitude: classic backgammon, Nackgammon and Hypergammon with the doubling cube, across 40 campaign levels with a cheating boss every ten levels and a megaboss at level 40. Play in a seaside garden, a corner café, a living room, a game room, a courtyard garden, a pub, a night club and a penthouse rooftop, in 2D or 3D. Six difficulties from Super Easy to Insane, XP, stamina and strength, dirty tricks, English and Swedish.",
+  "genre": "Board game",
+  "color": "#ffb347",
+  "cover": "bastard-backgammon.jpg",
+  "players": "1-2",
+  "tags": [
+    "backgammon",
+    "3 variants",
+    "doubling cube",
+    "40 levels",
+    "bosses",
+    "2D/3D",
+    "6 difficulties",
+    "gamepad"
+  ],
+  "command": "backgammon",
+  "args": [
+    "-listen",
+    "{address}",
+    "-port",
+    "{port}",
+    "-data-dir",
+    "{data}",
+    "-trusted-proxies",
+    "127.0.0.1/32,::1/128"
+  ],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": [
+      "/api/scores?difficulty=all"
+    ],
+    "list": "entries",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    {
+      "keys": "Mouse / touch",
+      "action": "Tap a checker, then a glowing target"
+    },
+    {
+      "keys": "Left / Right",
+      "action": "Choose a checker"
+    },
+    {
+      "keys": "Up / Down",
+      "action": "Choose a target"
+    },
+    {
+      "keys": "Space / Enter",
+      "action": "Move (roll when it is time to roll)"
+    },
+    {
+      "keys": "R",
+      "action": "Roll the dice"
+    },
+    {
+      "keys": "X",
+      "action": "Offer a double"
+    },
+    {
+      "keys": "U / Backspace",
+      "action": "Undo"
+    },
+    {
+      "keys": "E",
+      "action": "Done"
+    },
+    {
+      "keys": "H, 2, 3, 4",
+      "action": "Dirty tricks: hint, nudge, re-roll, jinx"
+    },
+    {
+      "keys": "V",
+      "action": "Toggle 2D / 3D view"
+    },
+    {
+      "keys": "Esc",
+      "action": "Pause menu"
+    }
+  ],
+  "keys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "a": "Space",
+    "b": "KeyU",
+    "x": "KeyX",
+    "y": "KeyV",
+    "start": "Enter",
+    "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/BastardBackgammon",
+    "build": "make build",
+    "install": [
+      "bin/backgammon:backgammon"
+    ]
+  }
+}
