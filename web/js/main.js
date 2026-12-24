@@ -1,13 +1,15 @@
 // Bastard Backgammon: boot, the frame loop and input routing.
 
-import { loadLanguages, setLang, applyI18n, t } from './i18n.js';
+import { loadLanguages, setLang, applyI18n, t, LANGS } from './i18n.js';
+import { mountFlags, showFlags } from './ui/langflags.js';
 import { loadSettings, settings, applyTheme, actionFor, onSetting } from './settings.js';
 import { getConfig } from './api.js';
 import { setArcadeMode } from './arcade.js';
 import { app, resizeScene, toggleView, sheetOpen, preload3D } from './app.js';
+import { sfx } from './audio/sfx.js';
 import { ROSTER } from './art/characters.js';
 import { audio } from './audio/engine.js';
-import { titleScreen, pauseMenu, helpScreen, stopDemo, toggleFullscreen, initFlags } from './ui/screens.js';
+import { titleScreen, pauseMenu, helpScreen, stopDemo, toggleFullscreen, switchLanguage } from './ui/screens.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -26,7 +28,8 @@ async function boot() {
   a.setSfxVolume(settings().sfx / 100);
   a.setMuted(!!settings().muted);
   if (settings().view === '3d') preload3D();
-  initFlags();
+  mountFlags(LANGS, (l) => { sfx('click'); switchLanguage(l); });
+  showFlags(true);
   titleScreen();
   requestAnimationFrame(loop);
   setTimeout(() => $('boot').classList.add('done'), 150);

@@ -4,7 +4,7 @@
 
 import { t, tr, getLang, setLang, applyI18n, LANGS, flagSVG } from '../i18n.js';
 import { settings, setSetting, resetSettings, keys, bindKey, keyLabel, DEFAULT_KEYS, THEMES, applyTheme } from '../settings.js';
-import { app, esc, setScene, showBoard, getBoard, toast, closeSheet, showSheet, confetti, preload3D, restyleBoards, paintCheckerSwatch } from '../app.js';
+import { app, esc, retext, redrawSheet, setScene, showBoard, getBoard, toast, closeSheet, showSheet, confetti, preload3D, restyleBoards, paintCheckerSwatch } from '../app.js';
 import { runMatch } from '../game.js';
 import * as C from '../engine/campaign.js';
 import { VARIANT_IDS } from '../engine/rules.js';
@@ -34,11 +34,10 @@ function mount(name, html, o = {}) {
   root.innerHTML = '';
   const el = document.createElement('div');
   el.className = 'scr' + (o.dim ? ' dim' : '');
-  el.innerHTML = html;
+  el.innerHTML = typeof html === 'function' ? html() : html;
   root.appendChild(el);
-  app.screen = { name, el, onBack: o.onBack || null, onAction: o.onAction || null, redraw: nextRedraw };
+  app.screen = { name, el, onBack: o.onBack || null, onAction: o.onAction || null, redraw: nextRedraw || (typeof html === 'function' ? () => retext(el, html()) : null) };
   nextRedraw = null;
-  renderFlags();
   el.addEventListener('click', (e) => { if (e.target.closest('button')) sfx('click'); });
   const first = el.querySelector('[autofocus], .btn.primary, button');
   if (first && !o.noFocus) setTimeout(() => first.focus({ preventScroll: true }), 30);
@@ -48,7 +47,6 @@ function mount(name, html, o = {}) {
 export function clearScreen() {
   $('screen').innerHTML = '';
   app.screen = null;
-  renderFlags();
 }
 
 // ------------------------------------------------------------ language flags
@@ -58,33 +56,9 @@ export function switchLanguage(l) {
   setSetting('lang', l);
   setLang(l);
   applyI18n();
-  if (app.screen && app.screen.redraw) app.screen.redraw();
   if (app.match && !app.match.demo) app.match.buildHud();
-  renderFlags();
-}
-
-/** The flag buttons in the top right corner of every menu screen. */
-function renderFlags() {
-  const box = $('lang-flags');
-  if (!box) return;
-  const on = !!(app.screen && app.screen.redraw);
-  box.hidden = !on;
-  $('screen').classList.toggle('with-flags', on);
-  if (!on) return;
-  box.setAttribute('aria-label', t('settings.language'));
-  box.innerHTML = Object.entries(LANGS).map(([k, v]) => `<button class="flag-btn ${getLang() === k ? 'on' : ''}" data-lang="${k}" title="${esc(v)}" aria-label="${esc(v)}" aria-pressed="${getLang() === k}">${flagSVG(k)}</button>`).join('');
-}
-
-export function initFlags() {
-  $('lang-flags').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-lang]');
-    if (b) { sfx('click'); switchLanguage(b.dataset.lang); }
-  });
-  $('btn-lang').addEventListener('click', () => {
-    const ids = Object.keys(LANGS);
-    sfx('click');
-    switchLanguage(ids[(ids.indexOf(getLang()) + 1) % ids.length]);
-  });
+  if (app.screen && app.screen.redraw) app.screen.redraw();
+  else redrawSheet();
 }
 
 function seg(name, options, value) {
@@ -200,7 +174,7 @@ function newCampaignScreen() {
 
 function confirmBox(msg) {
   return new Promise((res) => {
-    const sh = showSheet(`<div class="panel result"><p>${esc(msg)}</p><div class="row" style="justify-content:center"><button class="btn" data-n>${t('common.no')}</button><button class="btn primary" data-y>${t('common.yes')}</button></div></div>`);
+    const sh = showSheet(() => `<div class="panel result"><p>${esc(msg)}</p><div class="row" style="justify-content:center"><button class="btn" data-n>${t('common.no')}</button><button class="btn primary" data-y>${t('common.yes')}</button></div></div>`);
     sh.querySelector('[data-y]').onclick = () => { closeSheet(); res(true); };
     sh.querySelector('[data-n]').onclick = () => { closeSheet(); res(false); };
     sh.querySelector('[data-n]').focus();
@@ -330,7 +304,7 @@ export async function playLevel(run) {
 function levelResult(run, won, g, opp) {
   playMusic({ theme: won ? 'victory' : 'defeat' });
   if (won) { sfx('levelUp'); confetti(90); }
-  const el = mount('result', `<div class="panel result">
+  const el = mount('result', () => `<div class="panel result">
     <h2>${t(won ? 'result.win' : 'result.lose')}</h2>
     <div class="row" style="justify-content:center"><span class="pic" style="width:6rem;height:6rem;border-radius:50%;overflow:hidden;display:block">${portraitSVG(opp.id, 128)}</span></div>
     ${won ? `<div><small>${t('result.levelScore')}</small><div class="big">+${g.points}</div></div>
@@ -350,9 +324,10 @@ async function endRun(run, finished) {
   saveRun(run);
   clearRun();
   playMusic({ theme: finished ? 'credits' : 'defeat' });
-  const el = mount('end', `<div class="panel result"><h2>${t(finished ? 'result.finished' : 'result.gameOver')}</h2>
+  let sub = () => t('common.loading');
+  const el = mount('end', () => `<div class="panel result"><h2>${t(finished ? 'result.finished' : 'result.gameOver')}</h2>
     <div><small>${t('common.score')}</small><div class="big">${run.score}</div></div>
-    <p id="sub">${t('common.loading')}</p>
+    <p id="sub">${esc(sub())}</p>
     <div class="row" style="justify-content:center"><button class="btn" data-top>${t('menu.top10')}</button><button class="btn primary" data-menu>${t('common.ok')}</button></div></div>`, { dim: true, onBack: titleScreen });
   el.querySelector('[data-menu]').onclick = titleScreen;
   el.querySelector('[data-top]').onclick = () => topScreen(titleScreen, run.name);
@@ -360,8 +335,9 @@ async function endRun(run, finished) {
     const r = await submitScore({ name: run.name, score: run.score, level: Math.min(40, run.finished ? 40 : run.level), difficulty: run.difficulty, variant: 'campaign', xp: run.xp, durationSec: Math.max(run.playSeconds, 20 * run.level) });
     run.submitted = true;
     const p = el.querySelector('#sub');
-    if (p) p.textContent = r.offline ? t('toast.offline') : (r.rank ? t('result.submitted', { n: r.rank }) : t('result.notTop'));
-  } else el.querySelector('#sub').textContent = '';
+    sub = () => (r.offline ? t('toast.offline') : (r.rank ? t('result.submitted', { n: r.rank }) : t('result.notTop')));
+    if (p) p.textContent = sub();
+  } else { sub = () => ''; el.querySelector('#sub').textContent = ''; }
 }
 
 // ------------------------------------------------------------ quick match
@@ -435,9 +411,9 @@ async function startFree(o) {
   if (res.quit) return freePlayScreen();
   playMusic({ theme: res.won || o.mode === 'hot' ? 'victory' : 'defeat' });
   if (res.won) confetti(90);
-  const title = o.mode === 'hot' ? t('game.matchWonBy', { name: res.won ? (s.name || t('common.player', { n: 1 })) : t('common.player', { n: 2 }) })
+  const title = () => o.mode === 'hot' ? t('game.matchWonBy', { name: res.won ? (s.name || t('common.player', { n: 1 })) : t('common.player', { n: 2 }) })
     : t(res.won ? 'game.matchWon' : 'result.lose');
-  const el = mount('freeres', `<div class="panel result"><h2>${esc(title)}</h2>
+  const el = mount('freeres', () => `<div class="panel result"><h2>${esc(title())}</h2>
     <div class="big">${res.score[0]} – ${res.score[1]}</div>
     <div class="row" style="justify-content:center"><button class="btn" data-menu>${t('menu.back')}</button><button class="btn primary" data-again>${t('game.again')}</button></div></div>`, { dim: true, onBack: freePlayScreen });
   el.querySelector('[data-again]').onclick = () => startFree(o);
