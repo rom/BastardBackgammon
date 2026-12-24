@@ -49,6 +49,8 @@ inside the [Arcade launcher](https://github.com/rom/arcadelauncher).
   moods, lip-sync, gestures (shaking the dice cup, slamming checkers,
   taunting) and hundreds of lines in English and Swedish; film sequences
   for the intro, every level, bosses, the finale and game over.
+- **English and Swedish**: follows the browser, or pick a flag in the top
+  right corner or in Settings.
 - **2D and 3D**: a painted Canvas 2D board and a three.js board with
   turned checkers, tumbling dice and soft shadows; switch any time with
   **V**. Six board styles, five checker sets, seven colour themes.

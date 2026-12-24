@@ -14,7 +14,7 @@ import { POWERS } from './engine/campaign.js';
 import { createCharacter, portraitSVG } from './art/characters.js';
 import { sfx } from './audio/sfx.js';
 import { setIntensity } from './audio/music.js';
-import { t, line, flagSVG, getLang } from './i18n.js';
+import { t, line } from './i18n.js';
 import { settings } from './settings.js';
 import { app, getBoard, popAt, banner, confetti, toast, sleep, esc, showSheet, closeSheet } from './app.js';
 
@@ -130,7 +130,6 @@ class Match {
     if (this.lastStatus) $('status').textContent = t(...this.lastStatus);
     $('hud-variant').textContent = `${t('variant.' + this.st.variant)} · ${t('game.matchTo', { n: this.st.matchLength })}`;
     $('btn-view').textContent = settings().view === '3d' ? '2D' : '3D';
-    $('btn-lang').innerHTML = flagSVG(getLang());
     this.renderScores();
     this.renderPowers();
     this.renderActions();
@@ -489,7 +488,7 @@ class Match {
 
   askTake(o) {
     const st = this.st;
-    const sheet = showSheet(`<div class="panel result"><h2>${esc(t('game.doubleOffer', { name: st.players[1 - o].name, n: st.cube.value * 2 }))}</h2>
+    const sheet = showSheet(() => `<div class="panel result"><h2>${esc(t('game.doubleOffer', { name: st.players[1 - o].name, n: st.cube.value * 2 }))}</h2>
       <p>${esc(t('game.takeHelp', { a: st.cube.value, b: st.cube.value * 2 }))}</p>
       <div class="row" style="justify-content:center"><button class="btn" data-a="drop">${t('game.drop')}</button><button class="btn primary" data-a="take">${t('game.take')}</button></div></div>`);
     return new Promise((res, rej) => {
@@ -654,16 +653,16 @@ class Match {
     const winner = st.players[r.winner];
     const humanWon = this.isHuman(r.winner) || (this.demo && false);
     if (r.winner === 0 && r.mult > 1) this.gammons++;
-    const kind = r.how === 'drop' ? t('game.dropWin') : r.mult === 3 ? t('game.backgammon') : r.mult === 2 ? t('game.gammon') : t('game.single');
-    banner(`${kind}!`, false);
+    const kind = () => r.how === 'drop' ? t('game.dropWin') : r.mult === 3 ? t('game.backgammon') : r.mult === 2 ? t('game.gammon') : t('game.single');
+    banner(`${kind()}!`, false);
     sfx(r.mult > 1 ? 'cheer' : humanWon ? 'win' : 'lose', { size: 0.6 });
     if (humanWon) confetti(r.mult > 1 ? 110 : 50);
     if (r.winner === 1) { this.act('celebrate', 'happy'); this.say('win', 2400); } else { this.act('lose', 'sad'); this.say('lose', 2400); }
     this.renderScores();
     this.bumpScore(r.winner);
     await this.wait(1800);
-    const sheet = showSheet(`<div class="panel result"><h2>${esc(t('game.gameWon', { name: winner.name, n: r.points }))}</h2>
-      <p>${esc(kind)} · ${t('game.cubeAt', { n: r.cube })}</p>
+    const sheet = showSheet(() => `<div class="panel result"><h2>${esc(t('game.gameWon', { name: winner.name, n: r.points }))}</h2>
+      <p>${esc(kind())} · ${t('game.cubeAt', { n: r.cube })}</p>
       <div class="row" style="justify-content:center">${st.players.map((p, i) => `<span class="chip"><span class="av">${portraitSVG(p.charId, 40)}</span>${esc(p.name)} <b>${st.score[i]}</b></span>`).join('')}</div>
       <p><small>${t('game.matchTo', { n: st.matchLength })}${st.crawford ? '' : ''}</small></p>
       <button class="btn primary" data-act="next">${t('game.nextGame')}</button></div>`);

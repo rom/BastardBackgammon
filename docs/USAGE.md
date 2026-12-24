@@ -20,10 +20,10 @@ screen. On a phone you can also "Add to home screen".
 
 **Language**: everything (menus, help, characters' lines, film subtitles,
 song titles) is available in English and Swedish. Tap a **flag** in the top
-right corner of any menu screen to switch; during a match, the flag button
-in the top bar switches language without interrupting the game. The language
-is also under **Settings → Game → Language**. The choice is remembered in
-the browser; the server's `default-language` decides the first visit.
+right corner to switch, also during a match. The language is also under
+**Settings → Game → Language**. The choice is remembered in the browser;
+until then the browser's language decides, or the server's
+`default-language` if the game does not have it.
 
 ## Playing a turn
 
